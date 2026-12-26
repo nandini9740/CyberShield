@@ -216,3 +216,28 @@ It helps users become more aware of online threats and make safer decisions whil
 **Developed as a cybersecurity awareness project.**
 
 🛡️ *CyberShield – Stay Alert. Stay Protected. Think Before You Click.*
+## 📸 Application Screenshots
+
+### 1. Homepage
+![CyberShield Homepage](screenshots/homepage.png)
+
+### 2. URL Threat Scanner
+![URL Scanner](screenshots/url-scanner.png)
+
+### 3. AI Message Checker
+![Message Checker](screenshots/message-checker.png)
+
+### 4. AI Cyber Safety Chatbot
+![AI Chatbot](screenshots/chatbot.png)
+
+### 5. Learning Centre
+![Learning Centre](screenshots/learning-centre.png)
+
+### 6. Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### 7. Scan History
+![Scan History](screenshots/history.png)
+
+### 8. Achievements
+![Achievements](screenshots/achievements.png)
