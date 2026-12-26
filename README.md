@@ -1,37 +1,218 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🛡️ CyberShield – Your Digital Safety Companion
 
-## Getting Started
+**CyberShield** is an AI-powered digital safety awareness platform designed to help users identify online threats, recognize scams, and develop safer internet habits.
 
-First, run the development server:
+It combines AI-powered analysis, URL threat detection, educational resources, and interactive tools to promote cybersecurity awareness.
+
+🌐 **Live Website:** https://cybershield-deployment.vercel.app
+
+💻 **GitHub Repository:** https://github.com/nandini9740/CyberShield
+
+---
+
+## 🎯 Project Objectives
+
+- Promote cybersecurity awareness among internet users.
+- Help identify suspicious URLs and potential online threats.
+- Detect phishing messages and fraudulent content.
+- Provide AI-powered cybersecurity assistance.
+- Educate users about common online scams.
+- Encourage safe digital practices.
+
+## ✨ Key Features
+
+### 1. URL Threat Scanner
+- Scans website URLs using VirusTotal.
+- Displays threat analysis results.
+- Helps users identify potentially malicious websites.
+
+### 2. AI Message Checker
+- Analyzes suspicious messages using Groq AI.
+- Identifies possible phishing attempts and scam indicators.
+- Explains why a message may be dangerous.
+
+### 3. AI Cyber Safety Chatbot
+- Provides AI-powered cybersecurity guidance.
+- Answers questions about online safety.
+- Includes voice input and text-to-speech assistance.
+
+### 4. Learning Centre
+Provides educational content about:
+- Phishing Attacks
+- UPI & Payment Fraud
+- Online Shopping Scams
+- Job & Investment Scams
+
+### 5. Cyber Safety Quiz
+- Interactive cybersecurity questions.
+- Evaluates user knowledge.
+- Displays quiz scores.
+
+### 6. Dashboard
+- Displays security activity statistics.
+- Shows recent activities.
+- Provides an overview of security checks.
+
+### 7. Scan History
+- Stores previous URL scans and message checks.
+- Maintains chatbot activity history.
+- Supports deleting individual records.
+
+### 8. Achievements
+- Awards badges for completing security activities.
+- Tracks user progress.
+
+### 9. Multilingual Support
+- English and Kannada interface support.
+
+### 10. Firebase Authentication
+- User registration and login.
+- Secure user-specific history storage.
+- Firebase Firestore integration.
+
+---
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Next.js | Frontend and backend framework |
+| React.js | User interface |
+| TypeScript | Type-safe development |
+| Tailwind CSS | Styling and responsive design |
+| Firebase Authentication | User authentication |
+| Firebase Firestore | Cloud database |
+| Groq API | AI-powered analysis and chatbot |
+| VirusTotal API | URL threat analysis |
+| Vercel | Website deployment |
+| GitHub | Source code management |
+
+## 🏗️ Project Architecture
+
+The application follows a client-server architecture.
+
+1. Users interact with the CyberShield web interface.
+2. Next.js API routes handle backend requests.
+3. Groq API provides AI-powered responses and message analysis.
+4. VirusTotal API analyzes submitted URLs.
+5. Firebase Authentication manages user accounts.
+6. Firestore stores user-specific activity history.
+7. Vercel hosts the deployed application.
+
+## 📂 Project Structure
+
+```text
+CyberSafetyAwareness/
+│
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── analyze-message/
+│   │   │   ├── chatbot/
+│   │   │   └── scan-url/
+│   │   │
+│   │   ├── achievements/
+│   │   ├── chatbot/
+│   │   ├── dashboard/
+│   │   ├── history/
+│   │   ├── learn/
+│   │   ├── login/
+│   │   ├── message-checker/
+│   │   ├── quiz/
+│   │   ├── scan-url/
+│   │   └── page.tsx
+│   │
+│   ├── components/
+│   └── lib/
+│
+├── public/
+├── .env.local
+├── package.json
+└── README.md
+```
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+- Firebase account
+- Groq API account
+- VirusTotal API account
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/nandini9740/CyberShield.git
+```
+
+### Step 2: Open the project
+
+```bash
+cd CyberShield
+```
+
+### Step 3: Install dependencies
+
+```bash
+npm install
+```
+
+### Step 4: Configure environment variables
+
+Create a `.env.local` file in the project root directory.
+
+Add the following variables with your own credentials:
+
+```env
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+
+GROQ_API_KEY=
+VIRUSTOTAL_API_KEY=
+```
+
+**Important:** Never upload `.env.local` or expose API keys in public repositories.
+
+### Step 5: Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the following address in your browser:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🚀 Deployment
 
-## Learn More
+CyberShield is deployed using Vercel.
 
-To learn more about Next.js, take a look at the following resources:
+**Live Application:** https://cybershield-deployment.vercel.app
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The GitHub repository is connected to Vercel for automatic deployment when changes are pushed to the production branch.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🔐 Security
 
-## Deploy on Vercel
+- Firebase Authentication protects user accounts.
+- Firestore security rules restrict access to individual users' history.
+- Groq and VirusTotal API keys are configured as server-side environment variables.
+- Input validation is implemented in API routes.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🎓 Project Outcome
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-CyberShield – Your Digital Safety Companion.
+CyberShield aims to make digital safety awareness accessible through AI-powered assistance, practical threat detection, and interactive cybersecurity education.
+
+It helps users become more aware of online threats and make safer decisions while using the internet.
+
+---
+
+**Developed as a cybersecurity awareness project.**
+
+🛡️ *CyberShield – Stay Alert. Stay Protected. Think Before You Click.*
