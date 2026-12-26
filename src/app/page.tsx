@@ -2,373 +2,679 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+
+function CyberShieldLogo({ size = 44 }: { size?: number }) {
+  const gradientId = `shieldGradient-${size}`;
+
+  return (
+    <div
+      className="cyber-logo flex shrink-0 items-center justify-center rounded-2xl"
+      style={{ width: size, height: size }}
+    >
+      <svg
+        width={size * 0.68}
+        height={size * 0.68}
+        viewBox="0 0 100 100"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M50 5L88 20V45C88 69 72 87 50 96C28 87 12 69 12 45V20L50 5Z"
+          fill="#071329"
+          stroke="#67E8F9"
+          strokeWidth="5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M50 17L77 28V45C77 63 66 77 50 85C34 77 23 63 23 45V28L50 17Z"
+          fill={`url(#${gradientId})`}
+        />
+        <path
+          d="M34 51L45 62L68 38"
+          stroke="white"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <defs>
+          <linearGradient
+            id={gradientId}
+            x1="23"
+            y1="17"
+            x2="77"
+            y2="85"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stopColor="#22D3EE" />
+            <stop offset="1" stopColor="#8B5CF6" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  );
+}
+
+const translations = {
+  en: {
+    tagline: "Your Digital Safety Companion",
+    home: "Home",
+    features: "Features",
+    learn: "Learn",
+    about: "About",
+    login: "Sign In",
+    logout: "Logout",
+    welcome: "Welcome back",
+    heroSmall: "STAY SAFE. STAY SMART.",
+    heroTitle: "Your Digital World,",
+    heroHighlight: "Protected.",
+    heroDescription:
+      "Explore a safer internet with AI-powered scam detection, cybersecurity learning, and intelligent digital safety tools.",
+    explore: "Explore Features",
+    startLearning: "Start Learning",
+    protection: "Your Complete Cyber Protection Toolkit",
+    protectionDescription:
+      "Everything you need to identify online threats, understand cyber risks, and stay protected.",
+    learningTitle: "Learn. Identify. Protect.",
+    learningDescription:
+      "Build your cybersecurity knowledge with simple lessons about common online threats.",
+    quizTitle: "Test Your Cyber Safety Knowledge",
+    quizDescription:
+      "Challenge yourself with our cybersecurity quiz and see how well you can identify online threats.",
+    takeQuiz: "Take the Quiz",
+    emergencyTitle: "Need Help With an Online Scam?",
+    emergencyDescription:
+      "If you are facing cyber fraud in India, report it immediately through the official cybercrime helpline or website.",
+    emergencyCall: "Call 1930",
+    emergencyVisit: "Visit Cyber Crime Portal",
+    footer: "Stay alert. Stay protected. Stay CyberSmart.",
+    featuresList: [
+      {
+        title: "Link Safety Scanner",
+        description:
+          "Scan suspicious website links and check for potential security threats using VirusTotal.",
+        icon: "🔍",
+        href: "/scan-url",
+        color: "cyan",
+      },
+      {
+        title: "Message Scam Checker",
+        description:
+          "Use AI to analyse suspicious messages and understand whether they could be scams.",
+        icon: "💬",
+        href: "/message-checker",
+        color: "purple",
+      },
+      {
+        title: "Cyber Safety Chatbot",
+        description:
+          "Ask cybersecurity questions and receive helpful guidance from your AI assistant.",
+        icon: "🤖",
+        href: "/chatbot",
+        color: "blue",
+      },
+      {
+        title: "Scan History",
+        description:
+          "Review your previous scans and message checks in one convenient place.",
+        icon: "📋",
+        href: "/history",
+        color: "pink",
+      },
+      {
+        title: "Learning Centre",
+        description:
+          "Learn about phishing, UPI fraud, shopping scams, and online safety.",
+        icon: "📚",
+        href: "/learn",
+        color: "green",
+      },
+      {
+        title: "Cyber Safety Quiz",
+        description:
+          "Test your knowledge and improve your ability to recognise cyber threats.",
+        icon: "🧠",
+        href: "/quiz",
+        color: "orange",
+      },
+      {
+        title: "Dashboard",
+        description:
+          "View your cyber safety activity and explore your protection progress.",
+        icon: "📊",
+        href: "/dashboard",
+        color: "cyan",
+      },
+      {
+        title: "Achievements",
+        description:
+          "Explore your learning milestones and celebrate your cyber safety progress.",
+        icon: "🏆",
+        href: "/achievements",
+        color: "purple",
+      },
+    ],
+    topics: [
+      {
+        title: "Phishing Attacks",
+        description:
+          "Recognise fake emails, suspicious links, and messages designed to steal your information.",
+        icon: "🎣",
+      },
+      {
+        title: "UPI & Payment Fraud",
+        description:
+          "Understand payment scams, fake QR codes, and fraudulent money requests.",
+        icon: "💳",
+      },
+      {
+        title: "Online Shopping Scams",
+        description:
+          "Identify fake shopping websites, misleading offers, and payment traps.",
+        icon: "🛍️",
+      },
+      {
+        title: "Job & Investment Scams",
+        description:
+          "Learn to identify fake job offers, fraudulent investments, and unrealistic promises.",
+        icon: "💼",
+      },
+    ],
+  },
+  kn: {
+    tagline: "ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಸುರಕ್ಷತಾ ಸಂಗಾತಿ",
+    home: "ಮುಖಪುಟ",
+    features: "ವೈಶಿಷ್ಟ್ಯಗಳು",
+    learn: "ಕಲಿಯಿರಿ",
+    about: "ನಮ್ಮ ಬಗ್ಗೆ",
+    login: "ಲಾಗಿನ್",
+    logout: "ಲಾಗ್ ಔಟ್",
+    welcome: "ಮತ್ತೆ ಸ್ವಾಗತ",
+    heroSmall: "ಸುರಕ್ಷಿತವಾಗಿರಿ. ಜಾಗರೂಕರಾಗಿರಿ.",
+    heroTitle: "ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಜಗತ್ತು,",
+    heroHighlight: "ಸುರಕ್ಷಿತವಾಗಿರಲಿ.",
+    heroDescription:
+      "AI ಆಧಾರಿತ ವಂಚನೆ ಪತ್ತೆ, ಸೈಬರ್ ಸುರಕ್ಷತಾ ಕಲಿಕೆ ಮತ್ತು ಡಿಜಿಟಲ್ ಸುರಕ್ಷತಾ ಸಾಧನಗಳ ಮೂಲಕ ಸುರಕ್ಷಿತ ಇಂಟರ್ನೆಟ್ ಬಳಸಿ.",
+    explore: "ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ನೋಡಿ",
+    startLearning: "ಕಲಿಯಲು ಪ್ರಾರಂಭಿಸಿ",
+    protection: "ನಿಮ್ಮ ಸಂಪೂರ್ಣ ಸೈಬರ್ ಸುರಕ್ಷತಾ ಸಾಧನಗಳು",
+    protectionDescription:
+      "ಆನ್‌ಲೈನ್ ಅಪಾಯಗಳನ್ನು ಗುರುತಿಸಲು ಮತ್ತು ಸುರಕ್ಷಿತವಾಗಿರಲು ಅಗತ್ಯವಿರುವ ಸಾಧನಗಳು.",
+    learningTitle: "ಕಲಿಯಿರಿ. ಗುರುತಿಸಿ. ರಕ್ಷಿಸಿಕೊಳ್ಳಿ.",
+    learningDescription:
+      "ಸಾಮಾನ್ಯ ಆನ್‌ಲೈನ್ ಅಪಾಯಗಳ ಬಗ್ಗೆ ಸರಳ ಪಾಠಗಳ ಮೂಲಕ ಸೈಬರ್ ಸುರಕ್ಷತೆಯನ್ನು ಕಲಿಯಿರಿ.",
+    quizTitle: "ನಿಮ್ಮ ಸೈಬರ್ ಸುರಕ್ಷತಾ ಜ್ಞಾನ ಪರೀಕ್ಷಿಸಿ",
+    quizDescription:
+      "ಸೈಬರ್ ಸುರಕ್ಷತಾ ರಸಪ್ರಶ್ನೆಯಲ್ಲಿ ಭಾಗವಹಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಜ್ಞಾನವನ್ನು ಪರೀಕ್ಷಿಸಿ.",
+    takeQuiz: "ರಸಪ್ರಶ್ನೆ ಪ್ರಾರಂಭಿಸಿ",
+    emergencyTitle: "ಆನ್‌ಲೈನ್ ವಂಚನೆ ಎದುರಿಸುತ್ತಿದ್ದೀರಾ?",
+    emergencyDescription:
+      "ಭಾರತದಲ್ಲಿ ಸೈಬರ್ ವಂಚನೆ ಎದುರಾದರೆ ತಕ್ಷಣ ಅಧಿಕೃತ ಸೈಬರ್ ಅಪರಾಧ ಸಹಾಯವಾಣಿಗೆ ಅಥವಾ ವೆಬ್‌ಸೈಟ್‌ಗೆ ವರದಿ ಮಾಡಿ.",
+    emergencyCall: "1930 ಕರೆ ಮಾಡಿ",
+    emergencyVisit: "ಸೈಬರ್ ಅಪರಾಧ ಪೋರ್ಟಲ್",
+    footer: "ಜಾಗರೂಕರಾಗಿರಿ. ಸುರಕ್ಷಿತರಾಗಿರಿ.",
+    featuresList: [
+      {
+        title: "ಲಿಂಕ್ ಸುರಕ್ಷತಾ ಸ್ಕ್ಯಾನರ್",
+        description: "ಅನುಮಾನಾಸ್ಪದ ವೆಬ್‌ಸೈಟ್ ಲಿಂಕ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+        icon: "🔍",
+        href: "/scan-url",
+        color: "cyan",
+      },
+      {
+        title: "ಸಂದೇಶ ವಂಚನೆ ಪರಿಶೀಲಕ",
+        description: "AI ಬಳಸಿ ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶಗಳನ್ನು ವಿಶ್ಲೇಷಿಸಿ.",
+        icon: "💬",
+        href: "/message-checker",
+        color: "purple",
+      },
+      {
+        title: "ಸೈಬರ್ ಸುರಕ್ಷತಾ ಚಾಟ್‌ಬಾಟ್",
+        description: "ಸೈಬರ್ ಸುರಕ್ಷತಾ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರ ಪಡೆಯಿರಿ.",
+        icon: "🤖",
+        href: "/chatbot",
+        color: "blue",
+      },
+      {
+        title: "ಸ್ಕ್ಯಾನ್ ಇತಿಹಾಸ",
+        description: "ನಿಮ್ಮ ಹಿಂದಿನ ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಿ.",
+        icon: "📋",
+        href: "/history",
+        color: "pink",
+      },
+      {
+        title: "ಕಲಿಕಾ ಕೇಂದ್ರ",
+        description: "ಫಿಶಿಂಗ್, UPI ಮತ್ತು ಆನ್‌ಲೈನ್ ವಂಚನೆಗಳ ಬಗ್ಗೆ ಕಲಿಯಿರಿ.",
+        icon: "📚",
+        href: "/learn",
+        color: "green",
+      },
+      {
+        title: "ಸೈಬರ್ ಸುರಕ್ಷತಾ ರಸಪ್ರಶ್ನೆ",
+        description: "ನಿಮ್ಮ ಸೈಬರ್ ಸುರಕ್ಷತಾ ಜ್ಞಾನ ಪರೀಕ್ಷಿಸಿ.",
+        icon: "🧠",
+        href: "/quiz",
+        color: "orange",
+      },
+      {
+        title: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+        description: "ನಿಮ್ಮ ಸುರಕ್ಷತಾ ಚಟುವಟಿಕೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ.",
+        icon: "📊",
+        href: "/dashboard",
+        color: "cyan",
+      },
+      {
+        title: "ಸಾಧನೆಗಳು",
+        description: "ನಿಮ್ಮ ಕಲಿಕೆಯ ಸಾಧನೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ.",
+        icon: "🏆",
+        href: "/achievements",
+        color: "purple",
+      },
+    ],
+    topics: [
+      {
+        title: "ಫಿಶಿಂಗ್ ದಾಳಿಗಳು",
+        description: "ನಕಲಿ ಇಮೇಲ್ ಮತ್ತು ಅನುಮಾನಾಸ್ಪದ ಲಿಂಕ್‌ಗಳನ್ನು ಗುರುತಿಸಿ.",
+        icon: "🎣",
+      },
+      {
+        title: "UPI ಮತ್ತು ಪಾವತಿ ವಂಚನೆ",
+        description: "ನಕಲಿ QR ಕೋಡ್ ಮತ್ತು ಪಾವತಿ ವಂಚನೆಗಳನ್ನು ತಿಳಿಯಿರಿ.",
+        icon: "💳",
+      },
+      {
+        title: "ಆನ್‌ಲೈನ್ ಶಾಪಿಂಗ್ ವಂಚನೆ",
+        description: "ನಕಲಿ ಶಾಪಿಂಗ್ ವೆಬ್‌ಸೈಟ್‌ಗಳನ್ನು ಗುರುತಿಸಿ.",
+        icon: "🛍️",
+      },
+      {
+        title: "ಉದ್ಯೋಗ ಮತ್ತು ಹೂಡಿಕೆ ವಂಚನೆ",
+        description: "ನಕಲಿ ಉದ್ಯೋಗ ಮತ್ತು ಹೂಡಿಕೆ ಆಮಿಷಗಳನ್ನು ಗುರುತಿಸಿ.",
+        icon: "💼",
+      },
+    ],
+  },
+};
 
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [language, setLanguage] = useState("English");
+  const [language, setLanguage] = useState<"en" | "kn">("en");
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const t = translations[language];
 
   useEffect(() => {
     const savedLanguage = localStorage.getItem("cybershield-language");
-    if (savedLanguage === "Kannada" || savedLanguage === "English") {
+
+    if (savedLanguage === "kn" || savedLanguage === "en") {
       setLanguage(savedLanguage);
     }
-  }, []);
 
-  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
     });
+
     return () => unsubscribe();
   }, []);
 
+  const changeLanguage = (nextLanguage: "en" | "kn") => {
+    setLanguage(nextLanguage);
+    localStorage.setItem("cybershield-language", nextLanguage);
+  };
+
   const handleLogout = async () => {
+    const confirmed = window.confirm(
+      language === "en"
+        ? "Are you sure you want to log out?"
+        : "ನೀವು ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಖಚಿತವಾಗಿದ್ದೀರಾ?"
+    );
+
+    if (!confirmed) return;
+
     try {
+      setLoggingOut(true);
       await signOut(auth);
     } catch (error) {
       console.error("Logout error:", error);
+      alert("Unable to log out. Please try again.");
+    } finally {
+      setLoggingOut(false);
     }
   };
 
-  const isKannada = language === "Kannada";
-
-  const t = {
-    tagline: isKannada ? "ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಸುರಕ್ಷತಾ ಸಂಗಾತಿ" : "YOUR DIGITAL SAFETY COMPANION",
-    home: isKannada ? "ಮುಖಪುಟ" : "Home",
-    protection: isKannada ? "ರಕ್ಷಣೆ" : "Protection",
-    learn: isKannada ? "ಕಲಿಯಿರಿ" : "Learn",
-    emergency: isKannada ? "ತುರ್ತು ಸಹಾಯ" : "Emergency Help",
-    loading: isKannada ? "ಲೋಡ್ ಆಗುತ್ತಿದೆ..." : "Loading...",
-    welcome: isKannada ? "ಸ್ವಾಗತ" : "Welcome",
-    logout: isKannada ? "ಲಾಗ್ ಔಟ್" : "Logout",
-    signIn: isKannada ? "ಲಾಗಿನ್" : "Sign In",
-    stayAlert: isKannada ? "ಜಾಗರೂಕರಾಗಿರಿ. ಸುರಕ್ಷಿತರಾಗಿರಿ." : "Stay Alert. Stay Protected.",
-    hero1: isKannada ? "ನಿಮ್ಮ ಸುರಕ್ಷತೆ." : "Your Safety.",
-    hero2: isKannada ? "ನಮ್ಮ ಆದ್ಯತೆ." : "Our Priority.",
-    heroDescription: isKannada
-      ? "ಡಿಜಿಟಲ್ ಜಗತ್ತಿನಲ್ಲಿ ಆತ್ಮವಿಶ್ವಾಸದಿಂದ ಸಂಚರಿಸಿ. ಆನ್‌ಲೈನ್ ವಂಚನೆಗಳನ್ನು ಗುರುತಿಸಿ, ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಸೈಬರ್ ಬೆದರಿಕೆಗಳಿಂದ ನಿಮ್ಮನ್ನು ರಕ್ಷಿಸಿಕೊಳ್ಳಿ."
-      : "Navigate the digital world with confidence. Identify online scams, check suspicious messages and learn how to protect yourself from cyber threats.",
-    explore: isKannada ? "ರಕ್ಷಣೆಯನ್ನು ಅನ್ವೇಷಿಸಿ →" : "Explore Protection →",
-    startLearning: isKannada ? "ಕಲಿಯಲು ಪ್ರಾರಂಭಿಸಿ" : "Start Learning",
-    simple: isKannada ? "✓ ಸುಲಭವಾಗಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಬಹುದು" : "✓ Simple to understand",
-    ai: isKannada ? "✓ AI ಆಧಾರಿತ ಮಾರ್ಗದರ್ಶನ" : "✓ AI-powered guidance",
-    languages: isKannada ? "✓ ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡ" : "✓ English & Kannada",
-    defence: isKannada ? "ನಿಮ್ಮ ಡಿಜಿಟಲ್ ರಕ್ಷಣೆ" : "YOUR DIGITAL DEFENCE",
-    protectionTitle: isKannada ? "ವಂಚಕರಿಗಿಂತ ಒಂದು ಹೆಜ್ಜೆ ಮುಂದೆ ಇರಿ" : "Stay One Step Ahead of Scammers",
-    protectionDescription: isKannada
-      ? "ಡಿಜಿಟಲ್ ಬೆದರಿಕೆಗಳನ್ನು ಗುರುತಿಸಲು ಮತ್ತು ಸುರಕ್ಷಿತ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ಈ ಸಾಧನಗಳನ್ನು ಬಳಸಿ."
-      : "Explore tools designed to help you identify digital threats and make safer online decisions.",
-    featureLink: isKannada ? "ವೈಶಿಷ್ಟ್ಯವನ್ನು ಅನ್ವೇಷಿಸಿ →" : "Explore feature →",
-    topics: isKannada ? "ಬೆದರಿಕೆಗಳನ್ನು ತಿಳಿಯಿರಿ" : "KNOW THE THREATS",
-    topicsTitle: isKannada ? "ಆನ್‌ಲೈನ್ ವಂಚನೆಗಳನ್ನು ಗುರುತಿಸಲು ಕಲಿಯಿರಿ" : "Learn to Recognize Online Scams",
-    knowledge: isKannada ? "ಜ್ಞಾನವೇ ನಿಮ್ಮ ಅತ್ಯುತ್ತಮ ರಕ್ಷಣೆ." : "Knowledge is your best protection.",
-    quizLabel: isKannada ? "ನಿಮ್ಮನ್ನು ಪರೀಕ್ಷಿಸಿಕೊಳ್ಳಿ" : "CHALLENGE YOURSELF",
-    quizTitle: isKannada ? "ನೀವು ಎಷ್ಟು ಸೈಬರ್ ಜ್ಞಾನ ಹೊಂದಿದ್ದೀರಿ?" : "How Cyber Smart Are You?",
-    quizDescription: isKannada
-      ? "ಪ್ರಾಯೋಗಿಕ ಪ್ರಶ್ನೆಗಳ ಮೂಲಕ ನಿಮ್ಮ ಸೈಬರ್ ಸುರಕ್ಷತಾ ಜ್ಞಾನವನ್ನು ಪರೀಕ್ಷಿಸಿ. ವಂಚನೆಗಳನ್ನು ಗುರುತಿಸಲು ಮತ್ತು ಉತ್ತಮ ಡಿಜಿಟಲ್ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ಕಲಿಯಿರಿ."
-      : "Test your cyber safety knowledge with practical questions and everyday online situations. Learn to identify scams and make smarter digital decisions.",
-    takeQuiz: isKannada ? "ಸೈಬರ್ ಸುರಕ್ಷತಾ ರಸಪ್ರಶ್ನೆ ಪ್ರಾರಂಭಿಸಿ →" : "Take the Cyber Safety Quiz →",
-    needHelp: isKannada ? "ಸಹಾಯ ಬೇಕೇ?" : "NEED HELP?",
-    scamTitle: isKannada ? "ನೀವು ವಂಚನೆಗೆ ಒಳಗಾಗಿದ್ದೀರಾ?" : "Think You've Been Scammed?",
-    scamDescription: isKannada
-      ? "ಭಾರತದಲ್ಲಿ ಆನ್‌ಲೈನ್ ಹಣಕಾಸು ವಂಚನೆ ನಡೆದಿರುವ ಅನುಮಾನವಿದ್ದರೆ ತಕ್ಷಣ ವರದಿ ಮಾಡಿ. ತ್ವರಿತ ಕ್ರಮವು ಹೆಚ್ಚಿನ ನಷ್ಟವನ್ನು ತಡೆಯಲು ಸಹಾಯ ಮಾಡಬಹುದು."
-      : "If you suspect an online financial fraud in India, report it immediately. Quick action may help limit further loss.",
-    report: isKannada ? "ಸೈಬರ್ ಅಪರಾಧ ವರದಿ ಮಾಡಿ →" : "Report Cyber Crime →",
-    helpline: isKannada ? "ಸೈಬರ್ ಅಪರಾಧ ಸಹಾಯವಾಣಿ" : "Cyber Crime Helpline",
-    helplineDescription: isKannada
-      ? "ಭಾರತದಲ್ಲಿ ಹಣಕಾಸು ಸೈಬರ್ ವಂಚನೆಯನ್ನು ವರದಿ ಮಾಡಲು 1930ಕ್ಕೆ ಕರೆ ಮಾಡಿ."
-      : "Call 1930 to report financial cyber fraud in India.",
-    call: isKannada ? "1930ಕ್ಕೆ ಕರೆ ಮಾಡಿ" : "Call 1930",
-    footer: isKannada ? "ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಸುರಕ್ಷತಾ ಸಂಗಾತಿ" : "Your Digital Safety Companion",
-  };
-
-  const features = [
-    {
-      icon: "🔗",
-      title: isKannada ? "ಲಿಂಕ್ ಸುರಕ್ಷತಾ ಪರಿಶೀಲಕ" : "Link Safety Scanner",
-      description: isKannada ? "ಅನುಮಾನಾಸ್ಪದ ವೆಬ್‌ಸೈಟ್ ಲಿಂಕ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಆನ್‌ಲೈನ್ ಬೆದರಿಕೆಗಳನ್ನು ಗುರುತಿಸಿ." : "Check suspicious website links and identify known online threats.",
-      tag: isKannada ? "URL ರಕ್ಷಣೆ" : "URL PROTECTION",
-      href: "/scan-url",
-    },
-    {
-      icon: "💬",
-      title: isKannada ? "ಸಂದೇಶ ವಂಚನೆ ಪರಿಶೀಲಕ" : "Message Scam Checker",
-      description: isKannada ? "ಅನುಮಾನಾಸ್ಪದ SMS, WhatsApp ಸಂದೇಶಗಳು ಮತ್ತು ಇಮೇಲ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ." : "Understand suspicious SMS, WhatsApp messages and emails.",
-      tag: isKannada ? "AI ಸಂದೇಶ ವಿಶ್ಲೇಷಣೆ" : "AI MESSAGE ANALYSIS",
-      href: "/message-checker",
-    },
-    {
-      icon: "🤖",
-      title: isKannada ? "ಸೈಬರ್ ಸುರಕ್ಷತಾ ಚಾಟ್‌ಬಾಟ್" : "Cyber Safety Chatbot",
-      description: isKannada ? "ಆನ್‌ಲೈನ್ ವಂಚನೆಗಳು, UPI ವಂಚನೆ ಮತ್ತು ಡಿಜಿಟಲ್ ಸುರಕ್ಷತೆ ಕುರಿತು AI ಜೊತೆ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ." : "Ask AI questions about online scams, UPI fraud and digital safety.",
-      tag: isKannada ? "AI ಸೈಬರ್ ಸಹಾಯಕ" : "AI CYBER ASSISTANT",
-      href: "/chatbot",
-    },
-    {
-      icon: "📋",
-      title: isKannada ? "ಸ್ಕ್ಯಾನ್ ಇತಿಹಾಸ" : "Scan History",
-      description: isKannada
-        ? "ನೀವು ಪರಿಶೀಲಿಸಿದ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ಸಂದೇಶಗಳ ಹಿಂದಿನ ಫಲಿತಾಂಶಗಳನ್ನು ವೀಕ್ಷಿಸಿ."
-        : "View your previous URL scans and message scam checker results.",
-      tag: isKannada ? "ಹಿಂದಿನ ದಾಖಲೆಗಳು" : "YOUR SCAN RECORDS",
-      href: "/history",
-    },
-    {
-      icon: "📚",
-      title: isKannada ? "ಸೈಬರ್ ಕಲಿಕಾ ಕೇಂದ್ರ" : "Cyber Learning Centre",
-      description: isKannada ? "ಫಿಶಿಂಗ್, UPI ವಂಚನೆ ಮತ್ತು ಆನ್‌ಲೈನ್ ಮೋಸಗಳನ್ನು ಗುರುತಿಸಲು ಕಲಿಯಿರಿ." : "Learn how to recognize phishing, UPI fraud and online scams.",
-      tag: isKannada ? "ಕಲಿಯಿರಿ ಮತ್ತು ರಕ್ಷಿಸಿಕೊಳ್ಳಿ" : "LEARN & PROTECT",
-      href: "/learn",
-    },
-    {
-      icon: "🧠",
-      title: isKannada ? "ಸೈಬರ್ ಸುರಕ್ಷತಾ ರಸಪ್ರಶ್ನೆ" : "Cyber Safety Quiz",
-      description: isKannada ? "ನೈಜ ಜೀವನದ ಸನ್ನಿವೇಶಗಳ ಮೂಲಕ ನಿಮ್ಮ ಜ್ಞಾನವನ್ನು ಪರೀಕ್ಷಿಸಿ." : "Test your knowledge with interactive real-life scenarios.",
-      tag: isKannada ? "ನಿಮ್ಮ ಜ್ಞಾನ ಪರೀಕ್ಷಿಸಿ" : "TEST YOUR KNOWLEDGE",
-      href: "/quiz",
-    },
-    {
-  icon: "📊",
-  title: "Security Dashboard",
-  description: "View your security statistics, scan results and recent activities.",
-  tag: "SECURITY OVERVIEW",
-  href: "/dashboard",
-},
-
-{
-  icon: "🏆",
-  title: "Badges & Achievements",
-  description: "Earn rewards and unlock badges by completing cybersecurity activities.",
-  tag: "YOUR REWARDS",
-  href: "/achievements",
-},
-
-  ];
-
-  const topics = [
-    {
-      icon: "💳",
-      title: isKannada ? "UPI ಮತ್ತು ಪಾವತಿ ವಂಚನೆ" : "UPI & Payment Fraud",
-      description: isKannada ? "ನಕಲಿ ಪಾವತಿ ವಿನಂತಿಗಳು ಮತ್ತು QR ವಂಚನೆಗಳನ್ನು ಗುರುತಿಸಿ." : "Recognize fake payment requests and QR scams.",
-    },
-    {
-      icon: "🎣",
-      title: isKannada ? "ಫಿಶಿಂಗ್ ದಾಳಿಗಳು" : "Phishing Attacks",
-      description: isKannada ? "ನಕಲಿ ಲಿಂಕ್‌ಗಳು, ಇಮೇಲ್‌ಗಳು ಮತ್ತು ಸಂದೇಶಗಳನ್ನು ಗುರುತಿಸಿ." : "Identify fraudulent links, emails and messages.",
-    },
-    {
-      icon: "🛍️",
-      title: isKannada ? "ಆನ್‌ಲೈನ್ ಶಾಪಿಂಗ್ ವಂಚನೆಗಳು" : "Online Shopping Scams",
-      description: isKannada ? "ನಕಲಿ ಶಾಪಿಂಗ್ ವೆಬ್‌ಸೈಟ್‌ಗಳ ಬಗ್ಗೆ ಎಚ್ಚರಿಕೆಯಿಂದಿರಿ." : "Stay alert to fake shopping websites.",
-    },
-    {
-      icon: "💼",
-      title: isKannada ? "ಉದ್ಯೋಗ ಮತ್ತು ಹೂಡಿಕೆ ವಂಚನೆಗಳು" : "Job & Investment Scams",
-      description: isKannada ? "ನಕಲಿ ಉದ್ಯೋಗ ಕೊಡುಗೆಗಳು ಮತ್ತು ಹೂಡಿಕೆ ಮೋಸಗಳಿಂದ ದೂರವಿರಿ." : "Avoid fake job offers and investment traps.",
-    },
-  ];
-
   return (
-    <main className="min-h-screen bg-[#07111f] text-white">
-      <header className="border-b border-white/10 bg-[#07111f]/95">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5">
-          <a href="#" className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-400/15 text-2xl">🛡️</div>
-            <div>
-              <h1 className="text-xl font-bold tracking-wide">CyberShield</h1>
-              <p className="text-xs text-cyan-300">{t.tagline}</p>
+    <main className="min-h-screen overflow-hidden text-slate-100">
+      {/* NAVIGATION */}
+      <header className="sticky top-0 z-50 border-b border-cyan-300/10 bg-[#030611]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-3">
+            <CyberShieldLogo size={44} />
+            <div className="min-w-0">
+              <h1 className="text-lg font-extrabold tracking-wide text-white sm:text-xl">
+                Cyber<span className="text-cyan-300">Shield</span>
+              </h1>
+              <p className="text-[10px] tracking-wider text-slate-400 sm:text-xs">
+                {t.tagline}
+              </p>
             </div>
-          </a>
+          </Link>
 
-          <nav className="hidden items-center gap-8 text-sm text-slate-300 md:flex">
-            <a href="#home" className="hover:text-cyan-300">{t.home}</a>
-            <a href="#protection" className="hover:text-cyan-300">{t.protection}</a>
-            <a href="#learning" className="hover:text-cyan-300">{t.learn}</a>
-            <a href="#help" className="hover:text-cyan-300">{t.emergency}</a>
+          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
+            <Link href="/" className="transition hover:text-cyan-300">
+              {t.home}
+            </Link>
+            <a href="#features" className="transition hover:text-cyan-300">
+              {t.features}
+            </a>
+            <a href="#learn" className="transition hover:text-cyan-300">
+              {t.learn}
+            </a>
+            <a href="#about" className="transition hover:text-cyan-300">
+              {t.about}
+            </a>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <a href="/language" className="rounded-lg border border-white/15 px-3 py-2 text-xs sm:text-sm">
-              {isKannada ? "ಭಾಷೆ" : "Language"}
-            </a>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <select
+              aria-label="Select language"
+              value={language}
+              onChange={(event) =>
+                changeLanguage(event.target.value as "en" | "kn")
+              }
+              className="rounded-lg border border-cyan-300/20 bg-[#101b32] px-2 py-2 text-xs text-white outline-none sm:px-3 sm:text-sm"
+            >
+              <option value="en">English</option>
+              <option value="kn">ಕನ್ನಡ</option>
+            </select>
 
-            {loading ? (
-              <span className="text-sm text-slate-400">{t.loading}</span>
-            ) : user ? (
-              <div className="flex items-center gap-3">
-                <span className="hidden text-sm text-cyan-300 sm:block">
-                  {t.welcome}, {user.email}
-                </span>
-                <button onClick={handleLogout} className="rounded-xl bg-red-500 px-5 py-3 text-sm font-bold text-white hover:bg-red-400">
-                  {t.logout}
+            {!loading &&
+              (user ? (
+                <button
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50 sm:px-4 sm:text-sm"
+                >
+                  {loggingOut ? "..." : t.logout}
                 </button>
-              </div>
-            ) : (
-              <a href="/login" className="rounded-xl bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-300">
-                {t.signIn}
-              </a>
-            )}
+              ) : (
+                <Link
+                  href="/login"
+                  className="rounded-lg bg-gradient-to-r from-cyan-400 to-violet-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/10 transition hover:brightness-110 sm:text-sm"
+                >
+                  {t.login}
+                </Link>
+              ))}
           </div>
+        </div>
+
+        <div className="flex justify-center gap-5 border-t border-white/5 px-3 py-2 text-xs text-slate-400 md:hidden">
+          <Link href="/">{t.home}</Link>
+          <a href="#features">{t.features}</a>
+          <a href="#learn">{t.learn}</a>
+          <a href="#about">{t.about}</a>
         </div>
       </header>
 
-      <section id="home" className="relative overflow-hidden">
-        <div className="absolute -right-40 -top-20 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl" />
-        <div className="absolute -left-40 bottom-0 h-80 w-80 rounded-full bg-blue-600/10 blur-3xl" />
+      {/* HERO */}
+      <section className="relative px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+        <div className="pointer-events-none absolute left-1/2 top-10 h-72 w-72 -translate-x-1/2 rounded-full bg-violet-600/15 blur-[100px]" />
+        <div className="pointer-events-none absolute right-0 top-20 h-64 w-64 rounded-full bg-cyan-400/10 blur-[100px]" />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 py-24 md:grid-cols-2 md:py-32">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2">
           <div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-300">
-              <span>✦</span> {t.stayAlert}
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/5 px-4 py-2 text-xs font-bold tracking-[0.2em] text-cyan-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" />
+              {t.heroSmall}
             </div>
 
-            <h2 className="text-5xl font-extrabold leading-tight tracking-tight md:text-6xl">
-              {t.hero1}
-              <br />
-              <span className="text-cyan-400">{t.hero2}</span>
+            <h2 className="max-w-2xl text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+              {t.heroTitle}
+              <span className="block bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">
+                {t.heroHighlight}
+              </span>
             </h2>
 
-            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-300">
+            <p className="mt-6 max-w-xl text-base leading-8 text-slate-400 sm:text-lg">
               {t.heroDescription}
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
-              <a href="#protection" className="rounded-xl bg-cyan-400 px-6 py-4 font-bold text-slate-950 transition hover:bg-cyan-300">
-                {t.explore}
+              <a
+                href="#features"
+                className="rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:-translate-y-1 hover:brightness-110"
+              >
+                {t.explore} →
               </a>
-              <a href="#learning" className="rounded-xl border border-white/20 px-6 py-4 font-semibold hover:bg-white/5">
+              <a
+                href="#learn"
+                className="rounded-xl border border-cyan-300/30 bg-white/5 px-6 py-3.5 text-sm font-bold text-cyan-200 transition hover:border-violet-400 hover:bg-violet-500/10"
+              >
                 {t.startLearning}
               </a>
             </div>
 
-            <div className="mt-12 flex flex-wrap gap-7 text-sm text-slate-400">
-              <span>{t.simple}</span>
-              <span>{t.ai}</span>
-              <span>{t.languages}</span>
-            </div>
+            {user && (
+              <p className="mt-7 text-sm text-slate-400">
+                {t.welcome},{" "}
+                <span className="font-semibold text-cyan-300">
+                  {user.displayName || user.email}
+                </span>
+                !
+              </p>
+            )}
           </div>
 
-          <div className="flex justify-center">
-            <div className="relative flex h-80 w-80 items-center justify-center rounded-full border border-cyan-400/20 bg-cyan-400/5 shadow-[0_0_100px_rgba(34,211,238,0.12)] md:h-96 md:w-96">
-              <div className="absolute inset-7 rounded-full border border-dashed border-cyan-400/30" />
-              <div className="absolute inset-14 rounded-full border border-cyan-400/20" />
-              <div className="text-center">
-                <div className="text-8xl">🛡️</div>
-                <p className="mt-5 text-xl font-bold text-cyan-300">CyberShield</p>
-                <p className="mt-1 text-sm text-slate-400">{isKannada ? "ಕ್ಲಿಕ್ ಮಾಡುವ ಮೊದಲು ಯೋಚಿಸಿ" : "Think Before You Click"}</p>
-              </div>
-              <div className="absolute right-2 top-12 rounded-xl border border-white/10 bg-[#14253a] px-4 py-3 text-sm shadow-xl">
-                🔒 {isKannada ? "ಆನ್‌ಲೈನ್ ಸುರಕ್ಷತೆ" : "Online Safety"}
-              </div>
-              <div className="absolute bottom-12 left-0 rounded-xl border border-white/10 bg-[#14253a] px-4 py-3 text-sm shadow-xl">
-                ✨ {isKannada ? "ಸ್ಮಾರ್ಟ್ ರಕ್ಷಣೆ" : "Smart Protection"}
-              </div>
+          <div className="relative flex min-h-[300px] items-center justify-center sm:min-h-[400px]">
+            <div className="absolute h-64 w-64 rounded-full border border-cyan-300/10 sm:h-80 sm:w-80" />
+            <div className="absolute h-52 w-52 rounded-full border border-violet-400/20 sm:h-64 sm:w-64" />
+            <div className="absolute h-40 w-40 rounded-full bg-cyan-400/10 blur-3xl sm:h-56 sm:w-56" />
+
+            <div className="cyber-glow relative flex flex-col items-center rounded-[2rem] border border-cyan-300/20 bg-gradient-to-br from-[#111d36] to-[#080d1c] px-10 py-10 sm:px-16 sm:py-14">
+              <CyberShieldLogo size={125} />
+              <h3 className="mt-6 text-2xl font-black tracking-wider text-white">
+                Cyber<span className="text-cyan-300">Shield</span>
+              </h3>
+              <p className="mt-2 text-xs tracking-[0.25em] text-slate-400">
+                UNLOCK YOUR DIGITAL SAFETY
+              </p>
+            </div>
+
+            <div className="absolute left-2 top-10 rounded-xl border border-cyan-300/20 bg-[#0b1226]/90 px-3 py-2 text-xs text-cyan-200 shadow-lg sm:left-0">
+              <span className="mr-2">✦</span> AI Protection
+            </div>
+            <div className="absolute bottom-8 right-0 rounded-xl border border-violet-300/20 bg-[#0b1226]/90 px-3 py-2 text-xs text-violet-200 shadow-lg">
+              <span className="mr-2">✦</span> Smart Security
             </div>
           </div>
         </div>
       </section>
 
-      <section id="protection" className="bg-[#0b1929] px-6 py-20">
+      {/* FEATURES */}
+      <section id="features" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="text-center">
-            <p className="text-sm font-bold tracking-[0.25em] text-cyan-400">{t.defence}</p>
-            <h2 className="mt-4 text-3xl font-bold md:text-4xl">{t.protectionTitle}</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-slate-400">{t.protectionDescription}</p>
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <p className="mb-3 text-xs font-bold tracking-[0.25em] text-cyan-300">
+              YOUR DIGITAL DEFENCE
+            </p>
+            <h2 className="text-3xl font-black text-white sm:text-4xl">
+              {t.protection}
+            </h2>
+            <p className="mt-4 leading-7 text-slate-400">
+              {t.protectionDescription}
+            </p>
           </div>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature) => (
-              <a key={feature.title} href={feature.href} className="group rounded-2xl border border-white/10 bg-[#102238] p-7 transition hover:-translate-y-2 hover:border-cyan-400/50">
-                <div className="text-4xl">{feature.icon}</div>
-                <p className="mt-7 text-xs font-bold tracking-wider text-cyan-400">{feature.tag}</p>
-                <h3 className="mt-3 text-xl font-bold">{feature.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-400">{feature.description}</p>
-                <p className="mt-6 text-sm font-semibold text-cyan-300">{t.featureLink}</p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {t.featuresList.map((feature) => (
+              <Link
+                key={feature.href}
+                href={feature.href}
+                className="cyber-card group rounded-2xl p-6 transition duration-300 hover:-translate-y-2 hover:border-cyan-300/50 hover:shadow-[0_15px_40px_rgba(34,211,238,0.10)]"
+              >
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-300/15 bg-gradient-to-br from-cyan-400/15 to-violet-500/20 text-3xl transition group-hover:scale-110">
+                  {feature.icon}
+                </div>
+                <h3 className="text-lg font-bold text-white transition group-hover:text-cyan-300">
+                  {feature.title}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-slate-400">
+                  {feature.description}
+                </p>
+                <div className="mt-5 text-sm font-semibold text-cyan-300">
+                  Explore feature →
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* LEARNING */}
+      <section
+        id="learn"
+        className="scroll-mt-24 border-y border-violet-300/10 bg-gradient-to-b from-violet-500/[0.06] to-cyan-500/[0.03] px-4 py-20 sm:px-6 lg:px-8"
+      >
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <p className="mb-3 text-xs font-bold tracking-[0.25em] text-violet-300">
+              CYBER AWARENESS
+            </p>
+            <h2 className="text-3xl font-black text-white sm:text-4xl">
+              {t.learningTitle}
+            </h2>
+            <p className="mt-4 leading-7 text-slate-400">
+              {t.learningDescription}
+            </p>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {t.topics.map((topic) => (
+              <div
+                key={topic.title}
+                className="rounded-2xl border border-violet-300/15 bg-[#0b1226]/90 p-6 transition hover:-translate-y-1 hover:border-violet-300/40"
+              >
+                <div className="mb-5 text-4xl">{topic.icon}</div>
+                <h3 className="text-lg font-bold text-white">{topic.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-400">
+                  {topic.description}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 text-center">
+            <Link
+              href="/learn"
+              className="inline-flex rounded-xl border border-violet-300/30 bg-violet-500/10 px-6 py-3 font-semibold text-violet-200 transition hover:bg-violet-500/20"
+            >
+              Explore Learning Centre →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* QUIZ */}
+      <section className="px-4 py-20 sm:px-6 lg:px-8">
+        <div className="cyber-glow relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-r from-[#0b1b30] via-[#11152e] to-[#20123d] px-6 py-12 sm:px-12 sm:py-16">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl" />
+          <div className="relative flex flex-col items-center justify-between gap-8 md:flex-row">
+            <div className="max-w-2xl">
+              <p className="mb-3 text-xs font-bold tracking-[0.25em] text-cyan-300">
+                CHALLENGE YOURSELF
+              </p>
+              <h2 className="text-3xl font-black text-white sm:text-4xl">
+                {t.quizTitle}
+              </h2>
+              <p className="mt-4 leading-7 text-slate-300">
+                {t.quizDescription}
+              </p>
+            </div>
+            <Link
+              href="/quiz"
+              className="shrink-0 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-7 py-4 font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:-translate-y-1"
+            >
+              {t.takeQuiz} →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* EMERGENCY HELP */}
+      <section className="px-4 pb-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl rounded-3xl border border-rose-400/20 bg-gradient-to-br from-[#29101e] to-[#160d20] p-7 sm:p-12">
+          <div className="flex flex-col items-start gap-7 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-2xl">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-rose-300/20 bg-rose-400/10 px-3 py-2 text-xs font-bold text-rose-300">
+                <span>⚠️</span> CYBER EMERGENCY SUPPORT
+              </div>
+              <h2 className="text-2xl font-black text-white sm:text-3xl">
+                {t.emergencyTitle}
+              </h2>
+              <p className="mt-4 leading-7 text-slate-300">
+                {t.emergencyDescription}
+              </p>
+            </div>
+
+            <div className="flex w-full flex-col gap-3 sm:w-auto">
+              <a
+                href="tel:1930"
+                className="rounded-xl bg-rose-500 px-6 py-3 text-center font-bold text-white transition hover:bg-rose-400"
+              >
+                {t.emergencyCall}
               </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="learning" className="px-6 py-20">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-sm font-bold tracking-[0.25em] text-cyan-400">{t.topics}</p>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-3xl font-bold md:text-4xl">{t.topicsTitle}</h2>
-            <span className="text-sm text-slate-400">{t.knowledge}</span>
-          </div>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {topics.map((topic) => (
-              <div key={topic.title} className="rounded-2xl border border-white/10 bg-[#102238] p-6">
-                <div className="text-4xl">{topic.icon}</div>
-                <h3 className="mt-5 font-bold">{topic.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">{topic.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="quiz" className="bg-[#0b1929] px-6 py-20">
-        <div className="mx-auto max-w-5xl rounded-3xl border border-cyan-400/20 bg-[#102238] p-10 text-center md:p-16">
-          <div className="text-6xl">🧠</div>
-          <p className="mt-6 text-sm font-bold tracking-[0.25em] text-cyan-400">{t.quizLabel}</p>
-          <h2 className="mt-4 text-3xl font-bold md:text-4xl">{t.quizTitle}</h2>
-          <p className="mx-auto mt-5 max-w-2xl leading-7 text-slate-400">{t.quizDescription}</p>
-          <a href="/quiz" className="mt-8 inline-block rounded-xl bg-cyan-400 px-8 py-4 font-bold text-slate-950 transition hover:bg-cyan-300">
-            {t.takeQuiz}
-          </a>
-        </div>
-      </section>
-
-      <section id="help" className="px-6 py-20">
-        <div className="mx-auto max-w-7xl">
-          <div className="rounded-3xl border border-red-400/20 bg-red-500/5 p-8 md:p-12">
-            <div className="grid items-center gap-8 md:grid-cols-2">
-              <div>
-                <p className="text-sm font-bold tracking-[0.25em] text-red-400">{t.needHelp}</p>
-                <h2 className="mt-4 text-3xl font-bold md:text-4xl">{t.scamTitle}</h2>
-                <p className="mt-5 leading-7 text-slate-300">{t.scamDescription}</p>
-                <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" className="mt-7 inline-block rounded-xl bg-red-500 px-7 py-4 font-bold text-white transition hover:bg-red-400">
-                  {t.report}
-                </a>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-[#102238] p-7">
-                <div className="text-4xl">📞</div>
-                <h3 className="mt-4 text-xl font-bold">{t.helpline}</h3>
-                <p className="mt-2 text-4xl font-extrabold text-cyan-300">1930</p>
-                <p className="mt-3 text-sm leading-6 text-slate-400">{t.helplineDescription}</p>
-                <a href="tel:1930" className="mt-5 inline-block rounded-lg border border-cyan-400/40 px-5 py-3 text-sm font-semibold text-cyan-300 hover:bg-cyan-400/10">
-                  {t.call}
-                </a>
-              </div>
+              <a
+                href="https://cybercrime.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border border-rose-300/30 bg-white/5 px-6 py-3 text-center font-semibold text-rose-200 transition hover:bg-rose-400/10"
+              >
+                {t.emergencyVisit} ↗
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-white/10 bg-[#050c16] px-6 py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 text-center md:flex-row md:text-left">
-          <div>
-            <h2 className="text-xl font-bold text-white">🛡️ CyberShield</h2>
-            <p className="mt-2 text-sm text-slate-400">{t.footer}</p>
+      {/* ABOUT */}
+      <section
+        id="about"
+        className="scroll-mt-24 border-t border-cyan-300/10 px-4 py-16 sm:px-6 lg:px-8"
+      >
+        <div className="mx-auto max-w-4xl text-center">
+          <CyberShieldLogo size={54} />
+          <h2 className="mt-5 text-2xl font-black text-white">
+            About <span className="text-cyan-300">CyberShield</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-400">
+            CyberShield is a cybersecurity awareness platform designed to
+            help people recognise online threats, understand digital risks,
+            and make safer decisions while using the internet.
+          </p>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="border-t border-cyan-300/10 bg-[#02040c] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
+          <div className="flex items-center gap-3">
+            <CyberShieldLogo size={38} />
+            <div>
+              <h2 className="font-bold text-white">
+                Cyber<span className="text-cyan-300">Shield</span>
+              </h2>
+              <p className="text-xs text-slate-500">{t.tagline}</p>
+            </div>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-6 text-sm text-slate-400">
-            <a href="/scan-url" className="hover:text-cyan-300">{isKannada ? "ಲಿಂಕ್ ಪರಿಶೀಲಕ" : "Link Scanner"}</a>
-            <a href="/message-checker" className="hover:text-cyan-300">{isKannada ? "ಸಂದೇಶ ಪರಿಶೀಲಕ" : "Message Checker"}</a>
-            <a href="/learn" className="hover:text-cyan-300">{t.learn}</a>
-            <a href="/quiz" className="hover:text-cyan-300">{isKannada ? "ರಸಪ್ರಶ್ನೆ" : "Quiz"}</a>
-            <a href="/chatbot" className="hover:text-cyan-300">{isKannada ? "ಸೈಬರ್ ಚಾಟ್‌ಬಾಟ್" : "Cyber Safety Chatbot"}</a>
-            <a href="/history" className="hover:text-cyan-300">{isKannada ? "ಸ್ಕ್ಯಾನ್ ಇತಿಹಾಸ" : "Scan History"}</a>
-          </div>
+          <p className="text-sm text-slate-500">{t.footer}</p>
 
-          <p className="text-xs text-slate-500">© 2026 CyberShield. {t.stayAlert}</p>
+          <p className="text-xs text-slate-600">
+            © 2026 CyberShield
+          </p>
         </div>
       </footer>
     </main>

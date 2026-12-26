@@ -14,23 +14,41 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CyberShield",
-  description: "Your personal Cyber Safety Awareness platform",
+  title: {
+    default: "CyberShield",
+    template: "%s | CyberShield",
+  },
+  description:
+    "CyberShield helps you identify online scams, check suspicious messages, learn cybersecurity and stay safe online.",
+  applicationName: "CyberShield",
+  appleWebApp: {
+    capable: true,
+    title: "CyberShield",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
   viewportFit: "cover",
+  themeColor: "#050b1d",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} min-h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-screen flex-col bg-[#050b1d] text-white">
+        {children}
+      </body>
     </html>
   );
 }

@@ -41,6 +41,7 @@ export default function ChatbotPage() {
   const [voiceError, setVoiceError] = useState("");
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const savedLanguage = localStorage.getItem("cybershield-language");
@@ -55,9 +56,12 @@ export default function ChatbotPage() {
     };
   }, []);
 
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
   const kn = language === "Kannada";
 
-  // Save chatbot conversation to localStorage and Firestore
   async function saveToHistory(question: string, answer: string) {
     const historyItem = {
       id: Date.now().toString(),
@@ -67,7 +71,6 @@ export default function ChatbotPage() {
       date: new Date().toLocaleString(),
     };
 
-    // Save locally
     try {
       const saved = localStorage.getItem("cybershield-history");
       const history = saved ? JSON.parse(saved) : [];
@@ -82,7 +85,6 @@ export default function ChatbotPage() {
       console.error("Unable to save chatbot history locally:", error);
     }
 
-    // Save to Firestore
     const user = auth.currentUser;
 
     if (user) {
@@ -91,8 +93,6 @@ export default function ChatbotPage() {
           doc(db, "users", user.uid, "history", historyItem.id),
           historyItem
         );
-
-        console.log("Chatbot conversation saved to Firestore successfully.");
       } catch (error) {
         console.error("Unable to save chatbot history to Firestore:", error);
       }
@@ -177,6 +177,7 @@ export default function ChatbotPage() {
     } catch {
       setListening(false);
       recognitionRef.current = null;
+
       setVoiceError(
         kn
           ? "ಮೈಕ್ರೋಫೋನ್ ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
@@ -188,6 +189,7 @@ export default function ChatbotPage() {
   function stopListening() {
     recognitionRef.current?.stop();
     setListening(false);
+    recognitionRef.current = null;
   }
 
   async function sendMessage(e: React.FormEvent<HTMLFormElement>) {
@@ -207,6 +209,7 @@ export default function ChatbotPage() {
 
     setMessages(updatedMessages);
     setInput("");
+    setVoiceError("");
     setLoading(true);
 
     try {
@@ -217,7 +220,7 @@ export default function ChatbotPage() {
         },
         body: JSON.stringify({
           message: question,
-          language: language,
+          language,
         }),
       });
 
@@ -260,152 +263,235 @@ export default function ChatbotPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#07111f] px-5 py-10 text-white">
-      <div className="mx-auto max-w-4xl">
-        <a href="/" className="text-cyan-400 hover:underline">
+    <main className="relative min-h-screen overflow-hidden bg-[#050b1d] px-4 py-6 text-white sm:px-6 sm:py-10">
+      <div className="pointer-events-none absolute -right-32 top-20 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -left-32 bottom-10 h-80 w-80 rounded-full bg-purple-500/10 blur-3xl" />
+
+      <div className="relative mx-auto max-w-4xl">
+        <a
+          href="/"
+          className="inline-flex text-sm font-semibold text-cyan-300 transition hover:text-cyan-200"
+        >
           {kn ? "← ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ" : "← Back to Home"}
         </a>
 
-        <div className="mt-12 text-center">
-          <div className="text-6xl">🤖</div>
+        <header className="mt-10 text-center sm:mt-12">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-cyan-400/25 bg-cyan-400/10 text-5xl shadow-[0_0_35px_rgba(34,211,238,0.12)]">
+            🤖
+          </div>
 
-          <p className="mt-5 text-sm font-bold tracking-widest text-cyan-400">
+          <p className="mt-6 text-xs font-bold tracking-[0.25em] text-cyan-400 sm:text-sm">
             {kn ? "ಸೈಬರ್‌ಶೀಲ್ಡ್ AI ಸಹಾಯಕ" : "CYBERSHIELD AI ASSISTANT"}
           </p>
 
-          <h1 className="mt-3 text-4xl font-bold">
+          <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">
             {kn ? "ಸೈಬರ್ ಸುರಕ್ಷತಾ ಚಾಟ್‌ಬಾಟ್" : "Cyber Safety Chatbot"}
           </h1>
 
-          <p className="mt-4 text-slate-400">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-400 sm:text-base">
             {kn
               ? "ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ ಮತ್ತು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿರುವುದನ್ನು ಕಲಿಯಿರಿ."
               : "Ask questions and learn how to stay safe online."}
           </p>
-        </div>
+        </header>
 
-        <div className="mt-10 min-h-[350px] space-y-5 rounded-2xl border border-white/10 bg-[#102238] p-6">
-          {messages.length === 0 && (
-            <div className="py-12 text-center">
-              <p className="text-lg font-semibold text-cyan-300">
-                {kn
-                  ? "ನಮಸ್ಕಾರ! CyberShield AI ಗೆ ಸ್ವಾಗತ."
-                  : "Hello! Welcome to CyberShield AI."}
-              </p>
-
-              <p className="mt-3 text-sm text-slate-400">
-                {kn
-                  ? "ಫಿಶಿಂಗ್, UPI ವಂಚನೆಗಳು, ಪಾಸ್‌ವರ್ಡ್‌ಗಳು, ಆನ್‌ಲೈನ್ ಗೌಪ್ಯತೆ ಅಥವಾ ಸೈಬರ್ ಸುರಕ್ಷತೆಯ ಬಗ್ಗೆ ನನ್ನನ್ನು ಕೇಳಿ."
-                  : "Ask me about phishing, UPI scams, passwords, online privacy or cyber safety."}
+        <section className="mt-9 rounded-2xl border border-cyan-400/15 bg-gradient-to-br from-[#10243d] to-[#09172b] p-3 shadow-[0_15px_60px_rgba(0,0,0,0.25)] sm:mt-10 sm:p-6">
+          <div className="mb-4 flex items-center gap-3 border-b border-white/10 px-2 pb-4">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10 text-xl">
+              🛡️
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-white">
+                CyberShield AI
+              </h2>
+              <p className="mt-1 text-xs text-emerald-400">
+                ● {kn ? "ಸೈಬರ್ ಸುರಕ್ಷತಾ ಸಹಾಯಕ" : "Cyber Safety Assistant"}
               </p>
             </div>
-          )}
+          </div>
 
-          {messages.map((msg, index) => (
-            <div
-              key={index}
-              className={`rounded-xl p-4 ${
-                msg.role === "user"
-                  ? "ml-8 bg-cyan-400/10 text-cyan-100"
-                  : "mr-8 bg-[#07111f] text-slate-200"
-              }`}
-            >
-              <p className="mb-2 text-xs font-bold text-cyan-400">
-                {msg.role === "user"
-                  ? kn
-                    ? "ನೀವು"
-                    : "YOU"
-                  : "CYBERSHIELD AI"}
-              </p>
-
-              <div className="prose prose-invert prose-sm max-w-none whitespace-pre-wrap">
-                <ReactMarkdown>{msg.content}</ReactMarkdown>
-              </div>
-
-              {msg.role === "assistant" && (
-                <div className="mt-4 flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleSpeak(msg.content, index)}
-                    className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-cyan-300"
-                  >
-                    🔊 {kn ? "ಕೇಳಿ" : "Listen"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleStop}
-                    className="rounded-lg border border-white/20 px-4 py-2 text-sm hover:bg-white/10"
-                  >
-                    ⏹ {kn ? "ನಿಲ್ಲಿಸಿ" : "Stop"}
-                  </button>
+          <div
+            aria-live="polite"
+            className="min-h-[350px] max-h-[60vh] space-y-5 overflow-y-auto overscroll-contain px-1 py-3 sm:min-h-[400px] sm:px-2"
+          >
+            {messages.length === 0 && (
+              <div className="flex min-h-[300px] flex-col items-center justify-center px-4 py-10 text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-400/10 text-4xl">
+                  👋
                 </div>
-              )}
+
+                <p className="mt-5 text-lg font-bold text-cyan-300">
+                  {kn
+                    ? "ನಮಸ್ಕಾರ! CyberShield AI ಗೆ ಸ್ವಾಗತ."
+                    : "Hello! Welcome to CyberShield AI."}
+                </p>
+
+                <p className="mt-3 max-w-md text-sm leading-7 text-slate-400">
+                  {kn
+                    ? "ಫಿಶಿಂಗ್, UPI ವಂಚನೆಗಳು, ಪಾಸ್‌ವರ್ಡ್‌ಗಳು, ಆನ್‌ಲೈನ್ ಗೌಪ್ಯತೆ ಅಥವಾ ಸೈಬರ್ ಸುರಕ್ಷತೆಯ ಬಗ್ಗೆ ನನ್ನನ್ನು ಕೇಳಿ."
+                    : "Ask me about phishing, UPI scams, passwords, online privacy or cyber safety."}
+                </p>
+
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {(kn
+                    ? ["ಫಿಶಿಂಗ್ ಎಂದರೇನು?", "UPI ವಂಚನೆಗಳಿಂದ ಹೇಗೆ ತಪ್ಪಿಸಿಕೊಳ್ಳುವುದು?"]
+                    : ["What is phishing?", "How can I avoid UPI scams?"]
+                  ).map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => setInput(suggestion)}
+                      className="rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3 py-2 text-xs text-cyan-200 transition hover:bg-cyan-400/10"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {messages.map((msg, index) => (
+              <div
+                key={index}
+                className={`flex min-w-0 ${
+                  msg.role === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
+                <div
+                  className={`min-w-0 max-w-[92%] overflow-hidden rounded-2xl p-4 sm:max-w-[85%] sm:p-5 ${
+                    msg.role === "user"
+                      ? "rounded-br-sm border border-cyan-400/20 bg-cyan-400/10 text-cyan-100"
+                      : "rounded-bl-sm border border-white/10 bg-[#071326] text-slate-200"
+                  }`}
+                >
+                  <p className="mb-3 text-xs font-bold tracking-wider text-cyan-400">
+                    {msg.role === "user"
+                      ? kn
+                        ? "ನೀವು"
+                        : "YOU"
+                      : "CYBERSHIELD AI"}
+                  </p>
+
+                  <div className="prose prose-invert prose-sm max-w-none break-words leading-7 text-slate-200 prose-headings:text-cyan-300 prose-strong:text-white prose-a:text-cyan-300">
+                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  </div>
+
+                  {msg.role === "assistant" && (
+                    <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => handleSpeak(msg.content, index)}
+                        className="rounded-lg bg-cyan-400 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-300"
+                      >
+                        🔊 {kn ? "ಕೇಳಿ" : "Listen"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleStop}
+                        className="rounded-lg border border-white/15 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+                      >
+                        ⏹ {kn ? "ನಿಲ್ಲಿಸಿ" : "Stop"}
+                      </button>
+
+                      {speakingIndex === index && (
+                        <span className="self-center text-xs text-cyan-300">
+                          {kn ? "ಧ್ವನಿ ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ" : "Voice started"}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {loading && (
+              <div className="flex justify-start">
+                <div className="rounded-xl border border-cyan-400/15 bg-[#071326] px-5 py-4">
+                  <div className="flex items-center gap-3 text-sm text-cyan-300">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-cyan-400/30 border-t-cyan-400" />
+                    {kn
+                      ? "CyberShield AI ಉತ್ತರವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ..."
+                      : "CyberShield AI is thinking..."}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div ref={bottomRef} />
+          </div>
+
+          <form
+            onSubmit={sendMessage}
+            className="mt-4 border-t border-white/10 pt-4"
+          >
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  kn
+                    ? "ಸೈಬರ್ ಸುರಕ್ಷತೆಯ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ..."
+                    : "Ask a cybersecurity question..."
+                }
+                maxLength={3000}
+                disabled={loading}
+                className="min-w-0 w-full flex-1 rounded-xl border border-white/10 bg-[#050b1d] px-4 py-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10 disabled:opacity-50"
+              />
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={listening ? stopListening : startListening}
+                  disabled={loading}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition disabled:opacity-50 sm:flex-none ${
+                    listening
+                      ? "bg-red-500 text-white hover:bg-red-400"
+                      : "border border-cyan-400/30 bg-cyan-400/5 text-cyan-300 hover:bg-cyan-400/10"
+                  }`}
+                >
+                  {listening
+                    ? kn
+                      ? "⏹ ನಿಲ್ಲಿಸಿ"
+                      : "⏹ Stop"
+                    : kn
+                      ? "🎤 ಮಾತನಾಡಿ"
+                      : "🎤 Speak"}
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={loading || !input.trim()}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-cyan-300 px-5 py-3 text-sm font-extrabold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                >
+                  {kn ? "ಕಳುಹಿಸಿ" : "Send"}
+                  <span>➤</span>
+                </button>
+              </div>
             </div>
-          ))}
 
-          {loading && (
-            <p className="text-sm text-cyan-300">
+            {voiceError && (
+              <p role="alert" className="mt-3 text-sm text-red-400">
+                {voiceError}
+              </p>
+            )}
+
+            <p className="mt-4 text-center text-xs leading-5 text-slate-500">
               {kn
-                ? "CyberShield AI ಉತ್ತರವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ..."
-                : "CyberShield AI is thinking..."}
+                ? "ನಿಮ್ಮ OTP, ಪಾಸ್‌ವರ್ಡ್, UPI PIN ಅಥವಾ ಇತರ ಗೌಪ್ಯ ಮಾಹಿತಿಯನ್ನು ಎಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ."
+                : "Never share your OTP, password, UPI PIN or other confidential information."}
             </p>
-          )}
+          </form>
+        </section>
+
+        <div className="mt-7 text-center">
+          <a
+            href="/history"
+            className="text-sm font-semibold text-cyan-300 transition hover:text-cyan-200"
+          >
+            {kn ? "ನಿಮ್ಮ ಚಾಟ್ ಇತಿಹಾಸ ವೀಕ್ಷಿಸಿ →" : "View Your Chat History →"}
+          </a>
         </div>
-
-        <form onSubmit={sendMessage} className="mt-5 flex gap-3">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={
-              kn
-                ? "ಸೈಬರ್ ಸುರಕ್ಷತೆಯ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ..."
-                : "Ask a cybersecurity question..."
-            }
-            maxLength={3000}
-            disabled={loading}
-            className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#102238] px-5 py-4 text-white outline-none focus:border-cyan-400"
-          />
-
-          <button
-            type="button"
-            onClick={listening ? stopListening : startListening}
-            disabled={loading}
-            className={`rounded-xl px-5 font-bold ${
-              listening
-                ? "bg-red-500 text-white"
-                : "border border-cyan-400 text-cyan-300 hover:bg-cyan-400/10"
-            }`}
-          >
-            {listening
-              ? kn
-                ? "⏹ ನಿಲ್ಲಿಸಿ"
-                : "⏹ Stop"
-              : kn
-                ? "🎤 ಮಾತನಾಡಿ"
-                : "🎤 Speak"}
-          </button>
-
-          <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            className="rounded-xl bg-cyan-400 px-6 font-bold text-slate-950 hover:bg-cyan-300 disabled:opacity-50"
-          >
-            {kn ? "ಕಳುಹಿಸಿ" : "Send"}
-          </button>
-        </form>
-
-        {voiceError && (
-          <p className="mt-3 text-center text-sm text-red-400">
-            {voiceError}
-          </p>
-        )}
-
-        <p className="mt-4 text-center text-xs text-slate-500">
-          {kn
-            ? "ನಿಮ್ಮ OTP, ಪಾಸ್‌ವರ್ಡ್, UPI PIN ಅಥವಾ ಇತರ ಗೌಪ್ಯ ಮಾಹಿತಿಯನ್ನು ಎಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ."
-            : "Never share your OTP, password, UPI PIN or other confidential information."}
-        </p>
       </div>
     </main>
   );
