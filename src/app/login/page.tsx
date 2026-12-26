@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -7,6 +6,7 @@ import Link from "next/link";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInAnonymously,
   sendPasswordResetEmail,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -37,7 +37,7 @@ export default function LoginPage() {
       }
 
       localStorage.removeItem("cybershield-mode");
-      router.push("/");
+      router.replace("/");
     } catch (err: unknown) {
       const code =
         typeof err === "object" && err !== null && "code" in err
@@ -102,9 +102,38 @@ export default function LoginPage() {
     }
   }
 
-  function continueAsGuest() {
-    localStorage.setItem("cybershield-mode", "guest");
-    router.push("/");
+  async function continueAsGuest() {
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      await signInAnonymously(auth);
+
+      localStorage.setItem("cybershield-mode", "guest");
+      router.replace("/");
+    } catch (err: unknown) {
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String(err.code)
+          : "";
+
+      const messages: Record<string, string> = {
+        "auth/operation-not-allowed":
+          "Guest sign-in is not enabled yet. Please enable Anonymous Authentication in Firebase.",
+        "auth/network-request-failed":
+          "Network error. Please check your internet connection.",
+        "auth/too-many-requests":
+          "Too many attempts. Please try again later.",
+      };
+
+      setError(
+        messages[code] ||
+          (err instanceof Error ? err.message : "Unable to continue as guest.")
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   const inputClass =
@@ -319,9 +348,10 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={continueAsGuest}
-                className="w-full rounded-xl border border-cyan-400/30 bg-cyan-400/5 px-4 py-3.5 font-semibold text-cyan-300 transition hover:bg-cyan-400/10"
+                disabled={loading}
+                className="w-full rounded-xl border border-cyan-400/30 bg-cyan-400/5 px-4 py-3.5 font-semibold text-cyan-300 transition hover:bg-cyan-400/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Continue as Guest →
+                {loading ? "Please wait..." : "Continue as Guest →"}
               </button>
             </>
           )}
